@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInAnonymously as webAnonymous, signInWithEmailAndPassword as webSignIn, createUserWithEmailAndPassword as webCreate, signOut as webSignOut, type User } from 'firebase/auth';
+import { getAuth, signInAnonymously as webAnonymous, signInWithEmailAndPassword as webSignIn, createUserWithEmailAndPassword as webCreate, signOut as webSignOut } from 'firebase/auth';
 import { getFirestore, doc, setDoc, collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
@@ -18,6 +18,16 @@ export const db = app && !Capacitor.isNativePlatform() ? getFirestore(app) : nul
 export type AppUser = { uid: string; email?: string | null; isAnonymous?: boolean };
 
 const native = () => Capacitor.isNativePlatform();
+export async function restoreSession(): Promise<AppUser | null> {
+  if (!firebaseConfigured) return null;
+  if (native()) {
+    const result = await FirebaseAuthentication.getCurrentUser();
+    const user = (result as any).user;
+    return user?.uid ? { uid: user.uid, email: user.email ?? null, isAnonymous: Boolean(user.isAnonymous) } : null;
+  }
+  const user = auth?.currentUser;
+  return user ? { uid: user.uid, email: user.email, isAnonymous: user.isAnonymous } : null;
+}
 export async function signInAnonymous(): Promise<AppUser> {
   if (!firebaseConfigured) throw new Error('Firebase is not configured. Add the VITE_FIREBASE_* settings.');
   if (native()) {
