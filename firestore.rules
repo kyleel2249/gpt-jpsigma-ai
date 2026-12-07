@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/conversations/{conversationId} {
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'prompt', 'answer', 'mode', 'provider', 'agents', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.prompt is string
+        && request.resource.data.prompt.size() <= 12000
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() <= 100000;
+    }
+  }
+}
