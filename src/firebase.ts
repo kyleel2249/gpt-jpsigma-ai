@@ -25,6 +25,7 @@ export async function restoreSession(): Promise<AppUser | null> {
     const user = (result as any).user;
     return user?.uid ? { uid: user.uid, email: user.email ?? null, isAnonymous: Boolean(user.isAnonymous) } : null;
   }
+  if (auth) await auth.authStateReady();
   const user = auth?.currentUser;
   return user ? { uid: user.uid, email: user.email, isAnonymous: user.isAnonymous } : null;
 }
