@@ -2,7 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId}/conversations/{conversationId} {
-      allow read, create, update, delete: if request.auth != null
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly([
           'prompt', 'answer', 'mode', 'provider', 'agents', 'createdAt', 'updatedAt'
