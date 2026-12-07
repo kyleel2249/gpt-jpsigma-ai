@@ -1,0 +1,9 @@
+name = "jp-sigma-ai-api"
+main = "functions/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:5173,https://YOUR_FIREBASE_HOSTING_DOMAIN"
+FIREBASE_PROJECT_ID = "YOUR_FIREBASE_PROJECT_ID"
+# Configure secrets with `wrangler secret put OPENAI_API_KEYS` etc.
